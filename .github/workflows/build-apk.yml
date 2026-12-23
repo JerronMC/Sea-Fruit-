@@ -13,7 +13,8 @@ jobs:
           java-version: '17'
       - name: Build and sign APK
         run: |
-          set -euo pipefail
+          exec > >(tee build-log.txt) 2>&1
+          set -euxo pipefail
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           JAR=$(ls -d "$ANDROID_HOME"/platforms/android-*/android.jar | sort -V | tail -1)
           mkdir -p out/res/drawable out/assets out/classes out/dex
@@ -31,3 +32,8 @@ jobs:
         with:
           name: SeaFruit-apk
           path: SeaFruit.apk
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build-log.txt
